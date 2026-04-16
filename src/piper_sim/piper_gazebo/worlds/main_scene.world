@@ -1,0 +1,281 @@
+<?xml version="1.0" ?>
+<sdf version="1.6">
+
+  <world name="piper_world">
+
+    <!-- ROS API plugin (adds /clock and ROS topic interface) -->
+    <plugin name="gazebo_ros_api_plugin" filename="libgazebo_ros_api_plugin.so"/>
+
+    <!-- Link attacher plugin (optional, comment out if not installed) -->
+    <!-- <plugin name="ros_link_attacher_plugin" filename="libgazebo_ros_link_attacher.so"/> -->
+
+    <gui>
+      <camera name="user_camera">
+        <pose>1.4 -2.3 1.4 0.0 0.25 1.9</pose>
+      </camera>
+    </gui>
+
+
+    <gravity>0 0 -9.81</gravity>
+
+    <physics name="default_physics" default="0" type="ode">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+      <real_time_update_rate>1000</real_time_update_rate>
+    </physics>
+
+    <scene>
+      <ambient>0.4 0.4 0.4 1</ambient>
+      <background>0.7 0.7 0.7 1</background>
+      <shadows>false</shadows>
+    </scene>
+
+    <!-- Light Source -->
+    <include>
+      <uri>model://sun</uri>
+    </include>
+
+    <!-- A ground plane -->
+    <include>
+      <uri>model://ground_plane</uri>
+      <pose>0 0 0 0 0 0</pose>
+    </include>
+
+    <!-- 桌子：桌面 + 四条腿支撑在地面 -->
+    <model name="table">
+      <static>true</static>
+      <pose>0 -0.55 0.4 0 0 0</pose>
+      
+      <!-- 桌面 -->
+      <link name="table_top">
+        <pose>0 0 0.02 0 0 0</pose>
+        <inertial>
+          <mass>1</mass>
+          <inertia><ixx>0.01</ixx><ixy>0</ixy><ixz>0</ixz><iyy>0.01</iyy><iyz>0</iyz><izz>0.01</izz></inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><box><size>1.0 1.0 0.04</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>1.0 1.0 0.04</size></box></geometry>
+          <material>
+            <ambient>0.4 0.26 0.13 1</ambient>
+            <diffuse>0.6 0.4 0.2 1</diffuse>
+          </material>
+        </visual>
+      </link>
+      
+      <!-- 桌腿1：前左（从地面z=0到桌面下表面z=0.4，高度0.4m，中心在z=0.2，相对于模型中心z=0.4，所以是z=-0.2） -->
+      <link name="leg1">
+        <pose>-0.4 -0.25 -0.2 0 0 0</pose>
+        <inertial>
+          <mass>0.1</mass>
+          <inertia><ixx>0.001</ixx><ixy>0</ixy><ixz>0</ixz><iyy>0.001</iyy><iyz>0</iyz><izz>0.001</izz></inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><box><size>0.05 0.05 0.4</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.05 0.05 0.4</size></box></geometry>
+          <material>
+            <ambient>0.3 0.2 0.1 1</ambient>
+            <diffuse>0.5 0.35 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+      
+      <!-- 桌腿2：前右 -->
+      <link name="leg2">
+        <pose>0.4 -0.25 -0.2 0 0 0</pose>
+        <inertial>
+          <mass>0.1</mass>
+          <inertia><ixx>0.001</ixx><ixy>0</ixy><ixz>0</ixz><iyy>0.001</iyy><iyz>0</iyz><izz>0.001</izz></inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><box><size>0.05 0.05 0.4</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.05 0.05 0.4</size></box></geometry>
+          <material>
+            <ambient>0.3 0.2 0.1 1</ambient>
+            <diffuse>0.5 0.35 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+      
+      <!-- 桌腿3：后左 -->
+      <link name="leg3">
+        <pose>-0.4 0.25 -0.2 0 0 0</pose>
+        <inertial>
+          <mass>0.1</mass>
+          <inertia><ixx>0.001</ixx><ixy>0</ixy><ixz>0</ixz><iyy>0.001</iyy><iyz>0</iyz><izz>0.001</izz></inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><box><size>0.05 0.05 0.4</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.05 0.05 0.4</size></box></geometry>
+          <material>
+            <ambient>0.3 0.2 0.1 1</ambient>
+            <diffuse>0.5 0.35 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+      
+      <!-- 桌腿4：后右 -->
+      <link name="leg4">
+        <pose>0.4 0.25 -0.2 0 0 0</pose>
+        <inertial>
+          <mass>0.1</mass>
+          <inertia><ixx>0.001</ixx><ixy>0</ixy><ixz>0</ixz><iyy>0.001</iyy><iyz>0</iyz><izz>0.001</izz></inertia>
+        </inertial>
+        <collision name="collision">
+          <geometry><box><size>0.05 0.05 0.4</size></box></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><box><size>0.05 0.05 0.4</size></box></geometry>
+          <material>
+            <ambient>0.3 0.2 0.1 1</ambient>
+            <diffuse>0.5 0.35 0.15 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+   <!-- 蓝色开口盒：放在桌面靠前 -->
+   <model name='open_blue_box'>
+      <static>true</static>
+       <pose>0.00 -0.85 0.44 0 0 0</pose>
+       <link name='box_link'>
+        <visual name='base_visual'>
+          <pose>0 0 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.22 0.16 0.01</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.05 0.10 0.60 1</ambient>
+            <diffuse>0.10 0.20 0.90 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+        <collision name='base_collision'>
+          <pose>0 0 0.005 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.22 0.16 0.01</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name='wall_front_visual'>
+          <pose>0 0.075 0.045 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.22 0.01 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.05 0.10 0.60 1</ambient>
+            <diffuse>0.10 0.20 0.90 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+        <collision name='wall_front_collision'>
+          <pose>0 0.075 0.045 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.22 0.01 0.08</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name='wall_back_visual'>
+          <pose>0 -0.075 0.045 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.22 0.01 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.05 0.10 0.60 1</ambient>
+            <diffuse>0.10 0.20 0.90 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+        <collision name='wall_back_collision'>
+          <pose>0 -0.075 0.045 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.22 0.01 0.08</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name='wall_left_visual'>
+          <pose>-0.105 0 0.045 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.01 0.16 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.05 0.10 0.60 1</ambient>
+            <diffuse>0.10 0.20 0.90 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+        <collision name='wall_left_collision'>
+          <pose>-0.105 0 0.045 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.01 0.16 0.08</size>
+            </box>
+          </geometry>
+        </collision>
+
+        <visual name='wall_right_visual'>
+          <pose>0.105 0 0.045 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.01 0.16 0.08</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.05 0.10 0.60 1</ambient>
+            <diffuse>0.10 0.20 0.90 1</diffuse>
+            <specular>0.05 0.05 0.05 1</specular>
+          </material>
+        </visual>
+        <collision name='wall_right_collision'>
+          <pose>0.105 0 0.045 0 0 0</pose>
+          <geometry>
+            <box>
+              <size>0.01 0.16 0.08</size>
+            </box>
+          </geometry>
+        </collision>
+      </link>
+    </model>
+
+    <!-- 桌面物体 -->
+    <!-- 桌面范围: x∈[-0.5,0.5], y∈[-1.05,-0.05], 上表面 z≈0.44 -->
+    <include>
+      <uri>model://cube</uri>
+      <name>cube_1</name>
+      <pose>0.2 -0.50 0.44 0 0 0.35</pose>
+    </include>
+
+    <include>
+      <uri>model://eraser</uri>
+      <name>eraser</name>
+      <pose>0.28 -0.6 0.50 0 0 -0.55</pose>
+    </include>
+
+    <include>
+      <uri>model://salt</uri>
+      <name>salt_1</name>
+      <pose>0.30 -0.45 0.50 0 0 0.20</pose>
+    </include>
+  </world>
+</sdf>

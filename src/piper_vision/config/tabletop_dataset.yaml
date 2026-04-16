@@ -1,0 +1,12 @@
+# YOLO dataset config for the current tabletop scene in Gazebo.
+# Objects currently present in main_scene.world: cube, eraser, salt.
+
+path: /home/duan/piper_ros2/datasets/tabletop
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: cube
+  1: eraser
+  2: salt

@@ -1,0 +1,36 @@
+<launch>
+  <arg name="model_path" default="yolov8n.pt" doc="YOLO model path or pretrained model name."/>
+  <arg name="confidence" default="0.5" doc="Detection confidence threshold."/>
+  <arg name="target_classes" default="['bottle', 'cup', 'box', 'toy']"
+       doc="YAML list of class names to keep."/>
+  <arg name="enable_visual_servo" default="true" doc="Start the visual servo node."/>
+
+  <arg name="roi_size" default="10"/>
+  <arg name="min_depth" default="0.1"/>
+  <arg name="max_depth" default="3.0"/>
+
+  <!-- YOLO检测节点 -->
+  <node name="yolo_detector" pkg="piper_vision" type="yolo_detector.py" output="screen">
+    <param name="model_path" value="$(arg model_path)" />
+    <param name="confidence" value="$(arg confidence)" />
+    <rosparam param="target_classes">$(arg target_classes)</rosparam>
+  </node>
+  
+  <!-- 深度处理节点 -->
+  <node name="depth_processor" pkg="piper_vision" type="depth_processor.py" output="screen">
+    <param name="roi_size" value="$(arg roi_size)" />
+    <param name="min_depth" value="$(arg min_depth)" />
+    <param name="max_depth" value="$(arg max_depth)" />
+  </node>
+  
+  <!-- 视觉伺服控制器（可选） -->
+  <group if="$(arg enable_visual_servo)">
+    <node name="visual_servo_controller" pkg="piper_vision" type="visual_servo_controller.py" output="screen">
+      <param name="control_rate" value="20.0" />
+      <param name="kp_position" value="0.5" />
+      <param name="kp_orientation" value="0.3" />
+      <param name="max_velocity" value="0.1" />
+      <param name="target_frame" value="base_link" />
+    </node>
+  </group>
+</launch>
