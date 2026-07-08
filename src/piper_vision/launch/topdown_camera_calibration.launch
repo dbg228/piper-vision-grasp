@@ -1,0 +1,24 @@
+<launch>
+  <arg name="target_class" default="salt"/>
+  <arg name="gazebo_model_name" default=""/>
+  <arg name="gazebo_base_link_name" default="arm::base_link"/>
+  <arg name="base_frame" default="base_link"/>
+  <arg name="camera_frame" default="camera_depth_optical_frame"/>
+  <arg name="camera_info_topic" default="/camera/depth/camera_info"/>
+  <arg name="reference_name" default="table_center"/>
+  <arg name="reference_world_point" default="0 -0.55 0.44"/>
+  <arg name="report_rate" default="1.0"/>
+
+  <include file="$(find piper_vision)/launch/camera_truth_debugger.launch">
+    <arg name="target_class" value="$(arg target_class)"/>
+    <arg name="gazebo_model_name" value="$(arg gazebo_model_name)"/>
+    <arg name="gazebo_base_link_name" value="$(arg gazebo_base_link_name)"/>
+    <arg name="base_frame" value="$(arg base_frame)"/>
+    <arg name="camera_frame" value="$(arg camera_frame)"/>
+    <arg name="camera_info_topic" value="$(arg camera_info_topic)"/>
+    <arg name="report_reference_point" value="true"/>
+    <arg name="reference_name" value="$(arg reference_name)"/>
+    <arg name="reference_world_point" value="$(arg reference_world_point)"/>
+    <arg name="report_rate" value="$(arg report_rate)"/>
+  </include>
+</launch>

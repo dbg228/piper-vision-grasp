@@ -1,17 +1,37 @@
-.catkin_workspace
-src/CMakeLists.txt
-devel
-build
-.vscode
-.idea
-src/piper/backup
-.catkin_workspace
+# ROS build outputs
+build/
+install/
+log/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Editor/temp files
+nano.save*
+*.swp
+*.swo
+
+# IDE
+.vscode/
+.idea/
+
+# Runtime logs and data
 *.log
-*.7z
-*.zip
-*.tar
-analytical_solution
-oculus_reader
-__pycache__
-CATKIN_IGNORE
-log
+*.bag
+*.db3
+*.mcap
+
+# Virtual environments
+venv/
+.env/
+zlg_env/
+
+# Binary/generated files
+*.o
+*.a
+
+# System
+.DS_Store
+Thumbs.db

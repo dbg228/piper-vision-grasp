@@ -1,50 +1,84 @@
-#!/usr/bin/env python
+#!/usr/bin/env python3
 
 import rospy
 from sensor_msgs.msg import JointState
 from std_msgs.msg import Float64
 
-# 关节列表
-joint_names = [
-    "joint1", "joint2", "joint3", "joint4",
-    "joint5", "joint6", "joint7", "joint8"
-]
+DEFAULT_JOINT_NAMES = [f"joint{i}" for i in range(1, 9)]
 
-# 预创建 Publisher
-publishers = {
-    name: rospy.Publisher(f"/gazebo/{name}_position_controller/command", Float64, queue_size=10)
-    for name in joint_names
-}
 
-# 缓存上一次的关节位置
-last_positions = {name: None for name in joint_names}
+def parse_joint_names(raw_value):
+    if isinstance(raw_value, list):
+        return [str(value) for value in raw_value]
+    normalized = str(raw_value).replace(",", " ").replace("[", " ").replace("]", " ")
+    return [token for token in normalized.split() if token]
 
-# 处理 /joint_states 话题的回调函数
-def joint_state_callback(msg):
-    global last_positions
-    joint_positions = dict(zip(msg.name, msg.position))  # 关节名 -> 位置
 
-    for joint_name in joint_names:
-        # 直接处理 joint8，设置它的值为 joint7 的负值
-        if joint_name == "joint8":
-            if "joint7" in joint_positions:
-                joint_positions["joint8"] = -joint_positions["joint7"]
-            else:
-                joint_positions["joint8"] = 0  # 如果没有joint7的位置，可以默认给它0
-        
-        # 发布其他关节的值
-        if joint_name in joint_positions:
-            position = joint_positions[joint_name]
+def build_controller_command_topic(prefix, joint_name):
+    normalized_prefix = prefix.rstrip("/")
+    if normalized_prefix:
+        return f"{normalized_prefix}/{joint_name}_position_controller/command"
+    return f"/{joint_name}_position_controller/command"
 
-            # 仅在关节位置发生变化时发布
-            if last_positions[joint_name] is None or abs(position - last_positions[joint_name]) > 1e-5:
-                publishers[joint_name].publish(Float64(position))
-                last_positions[joint_name] = position  # 更新缓存
+
+class JointStatesController:
+    def __init__(self):
+        rospy.init_node("joint_states_ctrl", anonymous=True)
+
+        self.command_topic = rospy.get_param("~command_topic", "/joint_states")
+        self.controller_command_prefix = rospy.get_param(
+            "~controller_command_prefix", ""
+        )
+        self.publish_rate_hz = float(rospy.get_param("~publish_rate", 20.0))
+        self.joint_names = parse_joint_names(
+            rospy.get_param("~joint_names", DEFAULT_JOINT_NAMES)
+        )
+        self.mirror_joint = rospy.get_param("~mirror_joint", "")
+        self.mirror_source_joint = rospy.get_param("~mirror_source_joint", "")
+        self.mirror_scale = float(rospy.get_param("~mirror_scale", -1.0))
+
+        self.target_positions = {name: None for name in self.joint_names}
+        self.publishers = {
+            name: rospy.Publisher(
+                build_controller_command_topic(self.controller_command_prefix, name),
+                Float64,
+                queue_size=10,
+            )
+            for name in self.joint_names
+        }
+
+        rospy.loginfo(
+            "joint_states_ctrl listening on %s for joints %s",
+            self.command_topic,
+            ", ".join(self.joint_names),
+        )
+        rospy.Subscriber(
+            self.command_topic, JointState, self.joint_state_callback, queue_size=1
+        )
+
+    def joint_state_callback(self, msg):
+        joint_positions = dict(zip(msg.name, msg.position))
+        if self.mirror_joint and self.mirror_source_joint in joint_positions:
+            joint_positions[self.mirror_joint] = (
+                joint_positions[self.mirror_source_joint] * self.mirror_scale
+            )
+
+        for joint_name, position in joint_positions.items():
+            if joint_name in self.target_positions:
+                self.target_positions[joint_name] = position
+
+    def spin(self):
+        rate = rospy.Rate(self.publish_rate_hz)
+        while not rospy.is_shutdown():
+            for joint_name, target_position in self.target_positions.items():
+                if target_position is not None:
+                    self.publishers[joint_name].publish(Float64(target_position))
+            rate.sleep()
+
 
 def main():
-    rospy.init_node('joint_states_ctrl', anonymous=True)
-    rospy.Subscriber("/joint_states", JointState, joint_state_callback, queue_size=1)
-    rospy.spin()
+    JointStatesController().spin()
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     main()

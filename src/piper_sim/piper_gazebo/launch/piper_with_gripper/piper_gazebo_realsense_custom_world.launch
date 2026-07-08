@@ -1,0 +1,46 @@
+<launch>
+  <!-- Gazebo参数 -->
+  <arg name="paused" default="false"/>
+  <arg name="use_sim_time" default="true"/>
+  <arg name="gui" default="true"/>
+  <arg name="headless" default="false"/>
+  <arg name="debug" default="false"/>
+  <arg name="camera_parent_link" default="base_link"/>
+  <arg name="camera_mount_xyz" default="0.4 0.0 0.6"/>
+  <arg name="camera_mount_rpy" default="0 1.5708 1.5708"/>
+  <arg name="camera_horizontal_fov" default="0.9"/>
+  
+  <!-- 世界文件路径（可以指定你自己的世界文件） -->
+  <arg name="world_name" default="$(find gazebo_ros)/worlds/empty.world" 
+       doc="Path to world file. You can specify your own world file here."/>
+  
+  <!-- 启动Gazebo世界 -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world_name)"/>
+    <arg name="debug" value="$(arg debug)" />
+    <arg name="gui" value="$(arg gui)" />
+    <arg name="paused" value="$(arg paused)"/>
+    <arg name="use_sim_time" value="$(arg use_sim_time)"/>
+    <arg name="headless" value="$(arg headless)"/>
+  </include>
+
+  <!-- 加载带RealSense D435i相机的URDF -->
+  <param name="robot_description" command="$(find xacro)/xacro --inorder '$(find piper_description)/urdf/piper_description_gazebo_realsense.xacro' camera_parent_link:='$(arg camera_parent_link)' camera_mount_xyz:='$(arg camera_mount_xyz)' camera_mount_rpy:='$(arg camera_mount_rpy)' camera_horizontal_fov:='$(arg camera_horizontal_fov)'" /> 
+
+  <!-- 生成模型到Gazebo -->
+  <node name="urdf_spawner" pkg="gazebo_ros" type="spawn_model" respawn="false" output="screen"
+    args="-urdf -model arm -param robot_description -z 0.0"/>
+
+  <!-- 启动Gazebo controllers -->
+  <include file="$(find piper_gazebo)/launch/piper_with_gripper/piper_gazebo_controller.launch" />
+  
+  <!-- 启动robot_state_publisher -->
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" 
+        respawn="true" output="screen">
+    <param name="publish_frequency" type="double" value="50.0" />
+  </node>
+  
+  <!-- 可选：启动视觉处理节点 -->
+  <!-- 取消注释以自动启动视觉处理 -->
+  <!-- <include file="$(find piper_vision)/launch/yolo_vision.launch"/> -->
+</launch>

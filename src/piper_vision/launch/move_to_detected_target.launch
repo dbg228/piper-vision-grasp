@@ -1,0 +1,47 @@
+<launch>
+  <arg name="target_class" default="salt"/>
+  <arg name="command_topic" default="/pin_pos_cmd"/>
+  <arg name="target_frame" default="base_link"/>
+  <arg name="use_gazebo_truth" default="true"/>
+  <arg name="gazebo_model_name" default=""/>
+  <arg name="gazebo_world_frame" default="world"/>
+  <arg name="gazebo_base_link_name" default="arm::base_link"/>
+  <arg name="x_offset" default="0.0"/>
+  <arg name="y_offset" default="0.0"/>
+  <arg name="z_offset" default="0.0"/>
+  <arg name="hover_offset_z" default="0.12"/>
+  <arg name="min_safe_z" default="0.18"/>
+  <arg name="roll" default="0.0"/>
+  <arg name="pitch" default="1.57"/>
+  <arg name="yaw" default="0.0"/>
+  <arg name="gripper" default="0.0"/>
+  <arg name="min_confidence" default="0.10"/>
+  <arg name="publish_repeat" default="30"/>
+  <arg name="publish_rate" default="10.0"/>
+
+  <node name="target_pose_commander"
+        pkg="piper_vision"
+        type="target_pose_commander.py"
+        output="screen">
+    <param name="target_class" value="$(arg target_class)"/>
+    <param name="command_topic" value="$(arg command_topic)"/>
+    <param name="target_frame" value="$(arg target_frame)"/>
+    <param name="use_gazebo_truth" value="$(arg use_gazebo_truth)"/>
+    <param name="gazebo_model_name" value="$(arg gazebo_model_name)"/>
+    <param name="gazebo_world_frame" value="$(arg gazebo_world_frame)"/>
+    <param name="gazebo_base_link_name" value="$(arg gazebo_base_link_name)"/>
+    <param name="x_offset" value="$(arg x_offset)"/>
+    <param name="y_offset" value="$(arg y_offset)"/>
+    <param name="z_offset" value="$(arg z_offset)"/>
+    <param name="hover_offset_z" value="$(arg hover_offset_z)"/>
+    <param name="min_safe_z" value="$(arg min_safe_z)"/>
+    <param name="roll" value="$(arg roll)"/>
+    <param name="pitch" value="$(arg pitch)"/>
+    <param name="yaw" value="$(arg yaw)"/>
+    <param name="gripper" value="$(arg gripper)"/>
+    <param name="min_confidence" value="$(arg min_confidence)"/>
+    <param name="publish_repeat" value="$(arg publish_repeat)"/>
+    <param name="publish_rate" value="$(arg publish_rate)"/>
+    <param name="one_shot" value="true"/>
+  </node>
+</launch>

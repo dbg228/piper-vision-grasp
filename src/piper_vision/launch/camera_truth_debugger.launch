@@ -1,0 +1,28 @@
+<launch>
+  <arg name="target_class" default="salt"/>
+  <arg name="gazebo_model_name" default=""/>
+  <arg name="gazebo_base_link_name" default="arm::base_link"/>
+  <arg name="base_frame" default="base_link"/>
+  <arg name="camera_frame" default="camera_depth_optical_frame"/>
+  <arg name="camera_info_topic" default="/camera/depth/camera_info"/>
+  <arg name="report_reference_point" default="true"/>
+  <arg name="reference_name" default="table_center"/>
+  <arg name="reference_world_point" default="0 -0.55 0.44"/>
+  <arg name="report_rate" default="1.0"/>
+
+  <node name="camera_truth_debugger"
+        pkg="piper_vision"
+        type="camera_truth_debugger.py"
+        output="screen">
+    <param name="target_class" value="$(arg target_class)"/>
+    <param name="gazebo_model_name" value="$(arg gazebo_model_name)"/>
+    <param name="gazebo_base_link_name" value="$(arg gazebo_base_link_name)"/>
+    <param name="base_frame" value="$(arg base_frame)"/>
+    <param name="camera_frame" value="$(arg camera_frame)"/>
+    <param name="camera_info_topic" value="$(arg camera_info_topic)"/>
+    <param name="report_reference_point" value="$(arg report_reference_point)"/>
+    <param name="reference_name" value="$(arg reference_name)"/>
+    <param name="reference_world_point" value="$(arg reference_world_point)"/>
+    <param name="report_rate" value="$(arg report_rate)"/>
+  </node>
+</launch>

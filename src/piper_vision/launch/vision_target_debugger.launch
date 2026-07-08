@@ -1,0 +1,32 @@
+<launch>
+  <arg name="target_class" default="salt"/>
+  <arg name="target_topic" default="/vision/target_3d"/>
+  <arg name="target_frame" default="base_link"/>
+  <arg name="min_confidence" default="0.10"/>
+  <arg name="stable_sample_count" default="5"/>
+  <arg name="stable_position_tolerance" default="0.02"/>
+  <arg name="sample_max_age" default="1.0"/>
+  <arg name="use_latest_sample" default="false"/>
+  <arg name="report_rate" default="1.0"/>
+  <arg name="gazebo_model_name" default=""/>
+  <arg name="gazebo_base_link_name" default="arm::base_link"/>
+  <arg name="camera_parent_frame" default="base_link"/>
+
+  <node name="vision_target_debugger"
+        pkg="piper_vision"
+        type="vision_target_debugger.py"
+        output="screen">
+    <param name="target_class" value="$(arg target_class)"/>
+    <param name="target_topic" value="$(arg target_topic)"/>
+    <param name="target_frame" value="$(arg target_frame)"/>
+    <param name="min_confidence" value="$(arg min_confidence)"/>
+    <param name="stable_sample_count" value="$(arg stable_sample_count)"/>
+    <param name="stable_position_tolerance" value="$(arg stable_position_tolerance)"/>
+    <param name="sample_max_age" value="$(arg sample_max_age)"/>
+    <param name="use_latest_sample" value="$(arg use_latest_sample)"/>
+    <param name="report_rate" value="$(arg report_rate)"/>
+    <param name="gazebo_model_name" value="$(arg gazebo_model_name)"/>
+    <param name="gazebo_base_link_name" value="$(arg gazebo_base_link_name)"/>
+    <param name="camera_parent_frame" value="$(arg camera_parent_frame)"/>
+  </node>
+</launch>

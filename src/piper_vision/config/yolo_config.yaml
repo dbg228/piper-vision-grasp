@@ -1,0 +1,22 @@
+# YOLO检测配置
+yolo_detector:
+  model_path: "yolov8n.pt"  # yolov8n.pt (nano), yolov8s.pt (small), yolov8m.pt (medium)
+  confidence: 0.5
+  target_classes:
+    - "cube"      # 当前场景中的方块
+    - "eraser"    # 当前场景中的橡皮
+    - "salt"      # 当前场景中的盐罐
+
+# 深度处理配置
+depth_processor:
+  roi_size: 10        # 提取深度时使用的ROI大小（像素）
+  min_depth: 0.1      # 最小深度（米）
+  max_depth: 3.0      # 最大深度（米）
+
+# 视觉伺服配置
+visual_servo:
+  control_rate: 20.0      # 控制频率（Hz）
+  kp_position: 0.5        # 位置控制增益
+  kp_orientation: 0.3     # 姿态控制增益
+  max_velocity: 0.1       # 最大速度（m/s）
+  target_frame: "base_link"  # 目标坐标系

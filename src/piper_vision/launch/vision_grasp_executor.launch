@@ -1,0 +1,10 @@
+<launch>
+  <arg name="config_file" default="$(find piper_vision)/config/vision_grasp_executor.yaml"/>
+
+  <node name="vision_grasp_executor"
+        pkg="piper_vision"
+        type="vision_grasp_executor.py"
+        output="screen">
+    <rosparam command="load" file="$(arg config_file)" subst_value="true"/>
+  </node>
+</launch>

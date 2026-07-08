@@ -1,0 +1,153 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://ros.org/wiki/xacro">
+  
+  <!-- 包含官方RealSense D435i URDF定义 -->
+  <xacro:include filename="$(find realsense2_description)/urdf/_d435i.urdf.xacro"/>
+  
+  <!-- RealSense D435i Camera Macro (基于官方realsense2_description包)
+       参数说明:
+       parent: 父link名称 (例如: gripper_base)
+       xyz: 相机相对于父link的位置 (x y z)
+       rpy: 相机相对于父link的旋转 (roll pitch yaw)
+       camera_name: 相机名称前缀 (默认: camera)
+       use_nominal_extrinsics: 是否使用标称外参 (默认: true，仿真环境使用)
+  -->
+  <xacro:macro name="realsense_d435i" params="parent xyz rpy camera_name:=camera use_nominal_extrinsics:=true horizontal_fov:=1.211">
+    
+    <!-- 使用官方D435i URDF定义 -->
+    <xacro:sensor_d435i parent="${parent}" name="${camera_name}" use_nominal_extrinsics="${use_nominal_extrinsics}">
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+    </xacro:sensor_d435i>
+    
+    <!-- 兼容旧版本的光学坐标系名称 (用于现有vision代码) -->
+    <link name="${camera_name}_optical_frame"/>
+    <joint name="${camera_name}_optical_joint" type="fixed">
+      <parent link="${camera_name}_color_optical_frame"/>
+      <child link="${camera_name}_optical_frame"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+    
+    <!-- Gazebo插件配置 (使用标准Gazebo插件) -->
+    <gazebo reference="${camera_name}_link">
+      <self_collide>0</self_collide>
+      <enable_wind>0</enable_wind>
+      <kinematic>0</kinematic>
+      <gravity>1</gravity>
+      <mu2>1</mu2>
+      <fdir1>0 0 0</fdir1>
+      <kp>1e+13</kp>
+      <kd>1</kd>
+    </gazebo>
+    
+    <!--
+      Gazebo 相机本体按 link 的 +X 方向出光，而 ROS optical frame 约定是 +Z 前向。
+      因此这里必须把传感器挂在 *_frame，而不是 *_optical_frame；否则会出现
+      “画面能看到桌面，但 TF 把 optical z 当成别的轴”的坐标错位。
+    -->
+    <!-- RGB相机传感器 (Gazebo插件) -->
+    <gazebo reference="${camera_name}_color_frame">
+      <sensor type="camera" name="${camera_name}_color_sensor">
+        <update_rate>30</update_rate>
+        <camera name="${camera_name}_color">
+          <horizontal_fov>${horizontal_fov}</horizontal_fov>  <!-- 约69.4度 -->
+          <image>
+            <!-- Push the simulated RGB feed to a crisp 4:3 image for detection/debugging. -->
+            <width>1280</width>
+            <height>960</height>
+            <format>RGB_INT8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>10.0</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <mean>0.0</mean>
+            <stddev>0.0</stddev>
+          </noise>
+        </camera>
+        <always_on>true</always_on>
+        <visualize>true</visualize>
+        <plugin name="${camera_name}_color_controller" filename="libgazebo_ros_camera.so">
+          <alwaysOn>true</alwaysOn>
+          <updateRate>30.0</updateRate>
+          <cameraName>${camera_name}/color</cameraName>
+          <imageTopicName>image_raw</imageTopicName>
+          <cameraInfoTopicName>camera_info</cameraInfoTopicName>
+          <frameName>${camera_name}_color_optical_frame</frameName>
+          <hackBaseline>0.07</hackBaseline>
+          <distortionK1>0.0</distortionK1>
+          <distortionK2>0.0</distortionK2>
+          <distortionK3>0.0</distortionK3>
+          <distortionT1>0.0</distortionT1>
+          <distortionT2>0.0</distortionT2>
+        </plugin>
+      </sensor>
+    </gazebo>
+    
+    <!-- 深度相机传感器 (Gazebo插件) -->
+    <gazebo reference="${camera_name}_depth_frame">
+      <sensor type="depth" name="${camera_name}_depth_sensor">
+        <update_rate>30</update_rate>
+        <visualize>false</visualize>
+        <camera name="${camera_name}_depth">
+          <horizontal_fov>${horizontal_fov}</horizontal_fov>  <!-- Match RGB FOV so YOLO pixels project onto the same rays. -->
+          <image>
+            <!-- Keep depth aligned with RGB so bounding boxes project onto the same pixels. -->
+            <width>1280</width>
+            <height>960</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.1</near>
+            <far>10.0</far>
+          </clip>
+        </camera>
+        <always_on>true</always_on>
+        <plugin name="${camera_name}_depth_controller" filename="libgazebo_ros_openni_kinect.so">
+          <baseline>0.05</baseline>
+          <alwaysOn>true</alwaysOn>
+          <updateRate>30.0</updateRate>
+          <cameraName>${camera_name}/depth</cameraName>
+          <!-- Keep the plugin's auxiliary RGB output separate from the actual depth topic. -->
+          <imageTopicName>rgb_image_raw</imageTopicName>
+          <cameraInfoTopicName>rgb_camera_info</cameraInfoTopicName>
+          <depthImageTopicName>image_raw</depthImageTopicName>
+          <depthImageCameraInfoTopicName>camera_info</depthImageCameraInfoTopicName>
+          <pointCloudTopicName>points</pointCloudTopicName>
+          <frameName>${camera_name}_depth_optical_frame</frameName>
+          <hackBaseline>0.05</hackBaseline>
+          <distortionK1>0.0</distortionK1>
+          <distortionK2>0.0</distortionK2>
+          <distortionK3>0.0</distortionK3>
+          <distortionT1>0.0</distortionT1>
+          <distortionT2>0.0</distortionT2>
+          <minDepth>0.2</minDepth>
+          <maxDepth>10.0</maxDepth>
+        </plugin>
+      </sensor>
+    </gazebo>
+    
+    <!-- IMU传感器插件 (D435i包含IMU) -->
+    <gazebo reference="${camera_name}_accel_optical_frame">
+      <sensor name="${camera_name}_imu_sensor" type="imu">
+        <always_on>true</always_on>
+        <update_rate>100</update_rate>
+        <visualize>true</visualize>
+        <plugin filename="libgazebo_ros_imu_sensor.so" name="${camera_name}_imu_plugin">
+          <robotNamespace/>
+          <topicName>${camera_name}/imu</topicName>
+          <bodyName>${camera_name}_link</bodyName>
+          <updateRateHZ>100.0</updateRateHZ>
+          <gaussianNoise>0.0</gaussianNoise>
+          <xyzOffset>0 0 0</xyzOffset>
+          <rpyOffset>0 0 0</rpyOffset>
+          <frameName>${camera_name}_accel_optical_frame</frameName>
+          <initialOrientationAsReference>false</initialOrientationAsReference>
+        </plugin>
+      </sensor>
+    </gazebo>
+    
+  </xacro:macro>
+  
+</robot>

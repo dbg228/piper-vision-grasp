@@ -19,8 +19,6 @@ import threading
 from piper_control import PIPER
 from piper_msgs.msg import PosCmd
 
-piper_control = PIPER()
-
 exit_flag = False
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
@@ -29,8 +27,16 @@ sys.path.append(parent_dir)
 
 
 class Arm_IK:
-    def __init__(self):
+    def __init__(self, piper_control, ee_offset_xyz=None, ee_offset_rpy=None):
         np.set_printoptions(precision=5, suppress=True, linewidth=200)
+        self.piper_control = piper_control
+        if ee_offset_xyz is None:
+            ee_offset_xyz = np.array([0.0, 0.0, 0.1058], dtype=float)
+        if ee_offset_rpy is None:
+            ee_offset_rpy = np.array([0.0, 0.0, 0.0], dtype=float)
+
+        self.ee_offset_xyz = np.array(ee_offset_xyz, dtype=float)
+        self.ee_offset_rpy = np.array(ee_offset_rpy, dtype=float)
         cur_path = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         last_path = os.path.dirname(current_dir)
         last_path = os.path.dirname(last_path)
@@ -50,15 +56,19 @@ class Arm_IK:
             reference_configuration=np.array([0] * self.robot.model.nq),
         )
 
-        # q = quaternion_from_euler(0, -1.57, -1.57)
-        q = quaternion_from_euler(0, 0, 0)
+        # 将末端参考点放到更接近双指实际夹取区域的位置，
+        # 避免顶抓时把“手指根部附近”误当成“抓取中心”。
+        q = quaternion_from_euler(
+            self.ee_offset_rpy[0],
+            self.ee_offset_rpy[1],
+            self.ee_offset_rpy[2],
+        )
         self.reduced_robot.model.addFrame(
             pin.Frame('ee',
                       self.reduced_robot.model.getJointId('joint6'),
                       pin.SE3(
-                          # pin.Quaternion(1, 0, 0, 0),
                           pin.Quaternion(q[3], q[0], q[1], q[2]),
-                          np.array([0.0, 0.0, 0.0]),
+                          self.ee_offset_xyz,
                       ),
                       pin.FrameType.OP_FRAME)
         )
@@ -222,7 +232,7 @@ class Arm_IK:
         # print("collision:", collision)
         return collision
 
-    def get_ik_solution(self, x,y,z,roll,pitch,yaw):
+    def get_ik_solution(self, x,y,z,roll,pitch,yaw,gripper=0.0):
         
         q = quaternion_from_euler(roll, pitch, yaw)
         target = pin.SE3(
@@ -230,19 +240,38 @@ class Arm_IK:
             np.array([x, y, z]),
         )
         print(target)
-        sol_q, tau_ff, get_result = self.ik_fun(target.homogeneous,0)
+        gripper = max(0.0, min(float(gripper), 0.07))
+        sol_q, tau_ff, get_result = self.ik_fun(target.homogeneous, gripper)
         # print("result:", sol_q)
         
         if get_result :
-            piper_control.joint_control_piper(sol_q[0],sol_q[1],sol_q[2],sol_q[3],sol_q[4],sol_q[5],0)
+            self.piper_control.joint_control_piper(
+                sol_q[0],
+                sol_q[1],
+                sol_q[2],
+                sol_q[3],
+                sol_q[4],
+                sol_q[5],
+                gripper / 2.0,
+            )
         else :
             print("collision!!!")
     
 class C_PiperIK():
     def __init__(self):
-        rospy.init_node('inverse_solution_node', anonymous=True)
+        rospy.init_node('inverse_solution_node')
+        joint_command_topic = rospy.get_param('~joint_command_topic', '/joint_states')
+        self.cartesian_command_topic = rospy.get_param('~cartesian_command_topic', 'pin_pos_cmd')
+        ee_offset_xyz = rospy.get_param('~ee_offset_xyz', [0.0, 0.0, 0.1058])
+        ee_offset_rpy = rospy.get_param('~ee_offset_rpy', [0.0, 0.0, 0.0])
+        self.piper_control = PIPER(command_topic=joint_command_topic)
         # 创建Arm_IK实例
-        self.arm_ik = Arm_IK()
+        self.arm_ik = Arm_IK(self.piper_control, ee_offset_xyz, ee_offset_rpy)
+        rospy.loginfo("Pinocchio IK started")
+        rospy.loginfo("Cartesian command topic: %s", self.cartesian_command_topic)
+        rospy.loginfo("Joint command topic: %s", joint_command_topic)
+        rospy.loginfo("EE offset xyz: %s", ee_offset_xyz)
+        rospy.loginfo("EE offset rpy: %s", ee_offset_rpy)
         
         # 启动订阅线程
         sub_pos_th = threading.Thread(target=self.SubPosThread, daemon=True)
@@ -251,7 +280,7 @@ class C_PiperIK():
     
     def SubPosThread(self):
         # 创建订阅者，监听PosCmd类型的消息
-        rospy.Subscriber('pin_pos_cmd', PosCmd, self.pos_cmd_callback)
+        rospy.Subscriber(self.cartesian_command_topic, PosCmd, self.pos_cmd_callback)
         rospy.spin()
 
     def pos_cmd_callback(self, msg):
@@ -262,9 +291,10 @@ class C_PiperIK():
         roll = msg.roll
         pitch = msg.pitch
         yaw = msg.yaw
+        gripper = msg.gripper
 
         # 调用Arm_IK类的逆解函数
-        self.arm_ik.get_ik_solution(x, y, z, roll, pitch, yaw)
+        self.arm_ik.get_ik_solution(x, y, z, roll, pitch, yaw, gripper)
 
 def key_listener():
     global exit_flag
@@ -298,4 +328,3 @@ if __name__ == "__main__":
     listener_thread.start()
     while not exit_flag:
         time.sleep(0.1)
-

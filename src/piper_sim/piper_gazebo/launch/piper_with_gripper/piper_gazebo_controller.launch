@@ -1,28 +1,26 @@
 <launch>
+  <arg name="publish_initial_pose" default="true"/>
+  <arg name="initial_pose_delay" default="6.0"/>
+  <arg name="initial_pose_repeat_count" default="8"/>
+  <arg name="initial_pose_publish_rate" default="5.0"/>
+  <arg name="initial_joint_positions" default="0 0 0 0 0 0 0"/>
+  <arg name="joint_command_topic" default="/joint_states_cmd"/>
+  <arg name="controller_command_prefix" default=""/>
 
-    <!-- 将关节控制器的配置参数加载到参数服务器中 -->
-    <rosparam file="$(find piper_gazebo)/config/piper_gazebo_control.yaml" command="load"/>
-
-    <!-- 加载controllers -->
-    <node name="controller_spawner" pkg="controller_manager" type="spawner" respawn="false"
-          output="screen" ns="/gazebo" args="joint_state_controller
-                                          joint1_position_controller
-                                          joint2_position_controller
-                                          joint3_position_controller
-                                          joint4_position_controller
-                                          joint5_position_controller
-                                          joint6_position_controller
-                                          joint7_position_controller
-                                          joint8_position_controller"/>
-
-    <!-- 运行robot_state_publisher节点，发布tf  -->
-    <!-- <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher"
-          respawn="false" output="screen">
-        <remap from="/joint_states" to="/gazebo/joint_states" />
-    </node> -->
-    <node name="joint_states_ctrl" 
-          pkg="piper_gazebo" 
-          type="joint_states_ctrl.py"
-          output="screen" 
-          launch-prefix="python3" />
+  <include file="$(find piper_gazebo)/launch/common/piper_gazebo_controller.launch">
+    <arg name="control_config" value="$(find piper_gazebo)/config/piper_gazebo_control.yaml"/>
+    <arg name="controller_names" value="joint_state_controller joint1_position_controller joint2_position_controller joint3_position_controller joint4_position_controller joint5_position_controller joint6_position_controller joint7_position_controller joint8_position_controller"/>
+    <arg name="joint_command_topic" value="$(arg joint_command_topic)"/>
+    <arg name="controller_command_prefix" value="$(arg controller_command_prefix)"/>
+    <arg name="command_joint_names" value="joint1 joint2 joint3 joint4 joint5 joint6 joint7 joint8"/>
+    <arg name="mirror_joint" value="joint8"/>
+    <arg name="mirror_source_joint" value="joint7"/>
+    <arg name="mirror_scale" value="-1.0"/>
+    <arg name="publish_initial_pose" value="$(arg publish_initial_pose)"/>
+    <arg name="initial_pose_delay" value="$(arg initial_pose_delay)"/>
+    <arg name="initial_pose_repeat_count" value="$(arg initial_pose_repeat_count)"/>
+    <arg name="initial_pose_publish_rate" value="$(arg initial_pose_publish_rate)"/>
+    <arg name="initial_joint_positions" value="$(arg initial_joint_positions)"/>
+    <arg name="initial_pose_joint_names" value="joint1 joint2 joint3 joint4 joint5 joint6 joint7"/>
+  </include>
 </launch>

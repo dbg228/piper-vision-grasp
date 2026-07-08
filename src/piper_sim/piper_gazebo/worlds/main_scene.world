@@ -261,18 +261,6 @@
     <!-- 桌面物体 -->
     <!-- 桌面范围: x∈[-0.5,0.5], y∈[-1.05,-0.05], 上表面 z≈0.44 -->
     <include>
-      <uri>model://cube</uri>
-      <name>cube_1</name>
-      <pose>0.2 -0.50 0.44 0 0 0.35</pose>
-    </include>
-
-    <include>
-      <uri>model://eraser</uri>
-      <name>eraser</name>
-      <pose>0.28 -0.6 0.50 0 0 -0.55</pose>
-    </include>
-
-    <include>
       <uri>model://salt</uri>
       <name>salt_1</name>
       <pose>0.30 -0.45 0.50 0 0 0.20</pose>

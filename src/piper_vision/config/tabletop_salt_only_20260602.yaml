@@ -1,0 +1,9 @@
+# Single-class YOLO dataset config for the June 2 top-down salt relabeling export.
+
+path: /home/duan/piper_ros2/datasets/tabletop_salt_only_20260602
+train: images/train
+val: images/val
+test: images/test
+
+names:
+  0: salt

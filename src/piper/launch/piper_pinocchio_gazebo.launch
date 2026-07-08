@@ -1,0 +1,16 @@
+<launch>
+  <arg name="joint_command_topic" default="/joint_states_cmd"/>
+  <arg name="cartesian_command_topic" default="/pin_pos_cmd"/>
+  <arg name="ee_offset_xyz" default="[0.0, 0.0, 0.1058]"/>
+  <arg name="ee_offset_rpy" default="[0.0, 0.0, 0.0]"/>
+
+  <node name="inverse_solution_node"
+        pkg="piper"
+        type="piper_pinocchio_node.py"
+        output="screen">
+    <param name="joint_command_topic" value="$(arg joint_command_topic)"/>
+    <param name="cartesian_command_topic" value="$(arg cartesian_command_topic)"/>
+    <rosparam param="ee_offset_xyz" subst_value="True">$(arg ee_offset_xyz)</rosparam>
+    <rosparam param="ee_offset_rpy" subst_value="True">$(arg ee_offset_rpy)</rosparam>
+  </node>
+</launch>

@@ -1,0 +1,51 @@
+<launch>
+  <arg name="control_config"/>
+  <arg name="controller_names"/>
+  <arg name="controller_namespace" default=""/>
+  <arg name="use_controller_namespace" default="false"/>
+  <arg name="joint_command_topic" default="/joint_states_cmd"/>
+  <arg name="controller_command_prefix" default=""/>
+  <arg name="publish_rate" default="20.0"/>
+  <arg name="command_joint_names" default="joint1 joint2 joint3 joint4 joint5 joint6 joint7 joint8"/>
+  <arg name="mirror_joint" default=""/>
+  <arg name="mirror_source_joint" default=""/>
+  <arg name="mirror_scale" default="-1.0"/>
+  <arg name="publish_initial_pose" default="false"/>
+  <arg name="initial_pose_delay" default="6.0"/>
+  <arg name="initial_pose_repeat_count" default="8"/>
+  <arg name="initial_pose_publish_rate" default="5.0"/>
+  <arg name="initial_joint_positions" default="0 0 0 0 0 0 0"/>
+  <arg name="initial_pose_joint_names" default="joint1 joint2 joint3 joint4 joint5 joint6 joint7"/>
+
+  <rosparam file="$(arg control_config)" command="load"/>
+
+  <node unless="$(arg use_controller_namespace)"
+        name="controller_spawner" pkg="controller_manager" type="spawner" respawn="false"
+        output="screen" args="$(arg controller_names)"/>
+
+  <node if="$(arg use_controller_namespace)"
+        name="controller_spawner" pkg="controller_manager" type="spawner" respawn="false"
+        output="screen" ns="$(arg controller_namespace)" args="$(arg controller_names)"/>
+
+  <node name="joint_states_ctrl" pkg="piper_gazebo" type="joint_states_ctrl.py"
+        output="screen" launch-prefix="python3">
+    <param name="command_topic" value="$(arg joint_command_topic)"/>
+    <param name="controller_command_prefix" value="$(arg controller_command_prefix)"/>
+    <param name="publish_rate" value="$(arg publish_rate)"/>
+    <param name="joint_names" value="$(arg command_joint_names)"/>
+    <param name="mirror_joint" value="$(arg mirror_joint)"/>
+    <param name="mirror_source_joint" value="$(arg mirror_source_joint)"/>
+    <param name="mirror_scale" value="$(arg mirror_scale)"/>
+  </node>
+
+  <node if="$(arg publish_initial_pose)" name="initial_joint_pose_publisher"
+        pkg="piper_gazebo" type="publish_initial_joint_pose.py"
+        output="screen" launch-prefix="python3">
+    <param name="delay" value="$(arg initial_pose_delay)"/>
+    <param name="repeat_count" value="$(arg initial_pose_repeat_count)"/>
+    <param name="publish_rate" value="$(arg initial_pose_publish_rate)"/>
+    <param name="joint_positions" value="$(arg initial_joint_positions)"/>
+    <param name="command_topic" value="$(arg joint_command_topic)"/>
+    <param name="joint_names" value="$(arg initial_pose_joint_names)"/>
+  </node>
+</launch>

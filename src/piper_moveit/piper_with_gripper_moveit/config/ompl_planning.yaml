@@ -37,7 +37,7 @@ planner_configs:
     goal_bias: 0.05  # When close to goal select goal, with this probability? default: 0.05
   RRTConnect:
     type: geometric::RRTConnect
-    range: 0.0  # Max motion added to tree. ==> maxDistance_ default: 0.0, if 0.0, set on setup()
+    range: 0.1  # Max motion added to tree. Increase for faster exploration
   RRTstar:
     type: geometric::RRTstar
     range: 0.0  # Max motion added to tree. ==> maxDistance_ default: 0.0, if 0.0, set on setup()
@@ -128,16 +128,19 @@ planner_configs:
     dense_delta_fraction: 0.001  # delta fraction for interface detection. default: 0.001
     max_failures: 5000  # maximum consecutive failure limit. default: 5000
 arm:
+  default_planner_config: RRTConnect
   planner_configs:
+    - RRTConnect
+    - RRTstar
+    - RRT
+    - BiTRRT
+    - LBTRRT
     - AnytimePathShortening
     - SBL
     - EST
     - LBKPIECE
     - BKPIECE
     - KPIECE
-    - RRT
-    - RRTConnect
-    - RRTstar
     - TRRT
     - PRM
     - PRMstar
@@ -145,8 +148,6 @@ arm:
     - BFMT
     - PDST
     - STRIDE
-    - BiTRRT
-    - LBTRRT
     - BiEST
     - ProjEST
     - LazyPRM
@@ -154,7 +155,9 @@ arm:
     - SPARS
     - SPARStwo
   projection_evaluator: joints(joint1,joint2)
-  longest_valid_segment_fraction: 0.005
+  longest_valid_segment_fraction: 0.01
+  # 增加采样次数和规划时间
+  range: 0.1  # 增加步长，加快搜索
 gripper:
   planner_configs:
     - AnytimePathShortening

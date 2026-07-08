@@ -1,0 +1,45 @@
+<launch>
+  <arg name="dataset_yaml" default="/home/duan/piper_ros2/src/piper_vision/config/tabletop_dataset.yaml"/>
+  <arg name="model_path" default="/home/duan/piper_ros2/runs/detect/piper_tabletop/weights/best.pt"/>
+  <arg name="model_size" default="s"/>
+  <arg name="epochs" default="180"/>
+  <arg name="batch_size" default="8"/>
+  <arg name="img_size" default="960"/>
+  <arg name="device" default="cuda"/>
+  <arg name="project" default="/home/duan/piper_ros2/runs/detect"/>
+  <arg name="run_name" default="piper_tabletop_salt_focus"/>
+  <arg name="patience" default="40"/>
+  <arg name="workers" default="4"/>
+  <arg name="cache" default="true"/>
+  <arg name="close_mosaic" default="20"/>
+  <arg name="mosaic" default="0.2"/>
+  <arg name="mixup" default="0.0"/>
+  <arg name="erasing" default="0.1"/>
+  <arg name="cls_gain" default="0.8"/>
+  <arg name="degrees" default="5.0"/>
+  <arg name="translate" default="0.05"/>
+  <arg name="scale" default="0.3"/>
+
+  <node name="yolo_trainer" pkg="piper_vision" type="train_yolo.py" output="screen">
+    <param name="dataset_yaml" value="$(arg dataset_yaml)"/>
+    <param name="model_path" value="$(arg model_path)"/>
+    <param name="model_size" value="$(arg model_size)"/>
+    <param name="epochs" value="$(arg epochs)"/>
+    <param name="batch_size" value="$(arg batch_size)"/>
+    <param name="img_size" value="$(arg img_size)"/>
+    <param name="device" value="$(arg device)"/>
+    <param name="project" value="$(arg project)"/>
+    <param name="run_name" value="$(arg run_name)"/>
+    <param name="patience" value="$(arg patience)"/>
+    <param name="workers" value="$(arg workers)"/>
+    <param name="cache" value="$(arg cache)"/>
+    <param name="close_mosaic" value="$(arg close_mosaic)"/>
+    <param name="mosaic" value="$(arg mosaic)"/>
+    <param name="mixup" value="$(arg mixup)"/>
+    <param name="erasing" value="$(arg erasing)"/>
+    <param name="cls_gain" value="$(arg cls_gain)"/>
+    <param name="degrees" value="$(arg degrees)"/>
+    <param name="translate" value="$(arg translate)"/>
+    <param name="scale" value="$(arg scale)"/>
+  </node>
+</launch>

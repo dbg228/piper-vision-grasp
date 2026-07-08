@@ -1,0 +1,78 @@
+<launch>
+  <!-- 使用本地模型目录，避免Gazebo联网到Fuel导致卡顿 -->
+  <env name="GAZEBO_MODEL_PATH" value="$(find piper_gazebo)/models:$(optenv GAZEBO_MODEL_PATH)"/>
+  <env name="GAZEBO_MODEL_DATABASE_URI" value=""/>
+
+  <!-- Gazebo参数 -->
+  <arg name="paused" default="false"/>
+  <arg name="use_sim_time" default="true"/>
+  <arg name="gui" default="true"/>
+  <arg name="headless" default="false"/>
+  <arg name="debug" default="false"/>
+  <arg name="publish_initial_pose" default="true"/>
+  <arg name="initial_pose_delay" default="6.0"/>
+  <arg name="initial_pose_repeat_count" default="8"/>
+  <arg name="initial_pose_publish_rate" default="5.0"/>
+  <arg name="camera_parent_link" default="base_link"
+       doc="Mount the camera to a fixed link instead of the gripper for stable top-down perception."/>
+  <arg name="camera_mount_xyz" default="0.4 0.0 0.6"
+       doc="Relative to base_link; with the default spawn pose this lands at the table center, 0.5m above the tabletop."/>
+  <arg name="camera_mount_rpy" default="0 1.5708 1.5708"
+       doc="Makes the optical frame look straight down onto the table."/>
+  <arg name="camera_horizontal_fov" default="0.9"
+       doc="Smaller FOV behaves like a longer focal length (more zoomed-in top-down view)."/>
+  <arg name="joint_command_topic" default="/joint_states_cmd"
+       doc="Topic used for commanded joint targets; /joint_states remains feedback from Gazebo."/>
+  <arg name="controller_command_prefix" default=""
+       doc="Namespace prefix for controller command topics. Empty means root namespace."/>
+  <arg name="initial_joint_positions" default="0 1.3963 -1.3788 0 1.2217 0 0"
+       doc="Seven joint angles in radians, for joint1..joint7."/>
+  
+  <!-- 世界文件路径（可以指定你自己的世界文件） -->
+  <arg name="world_name" default="$(find piper_gazebo)/worlds/main_scene.world" 
+       doc="Path to world file. Default uses main_scene.world, or specify your own world file path."/>
+  
+  <!-- 启动Gazebo世界 -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch">
+    <arg name="world_name" value="$(arg world_name)"/>
+    <arg name="debug" value="$(arg debug)" />
+    <arg name="gui" value="$(arg gui)" />
+    <arg name="paused" value="$(arg paused)"/>
+    <arg name="use_sim_time" value="$(arg use_sim_time)"/>
+    <arg name="headless" value="$(arg headless)"/>
+  </include>
+
+  <!-- 加载带RealSense D435i相机的URDF -->
+  <param name="robot_description" command="$(find xacro)/xacro --inorder '$(find piper_description)/urdf/piper_description_gazebo_realsense.xacro' camera_parent_link:='$(arg camera_parent_link)' camera_mount_xyz:='$(arg camera_mount_xyz)' camera_mount_rpy:='$(arg camera_mount_rpy)' camera_horizontal_fov:='$(arg camera_horizontal_fov)'" /> 
+
+  <!-- 生成模型到Gazebo：放在桌面中心（桌面中心在 0 -0.55，桌面上表面 z=0.44，base_link底部放在桌面表面） -->
+  <node name="urdf_spawner" pkg="gazebo_ros" type="spawn_model" respawn="false" output="screen"
+    args="-urdf -model arm -param robot_description -x -0.2 -y -0.55 -z 0.44"/>
+
+  <!-- 启动Gazebo controllers -->
+  <include file="$(find piper_gazebo)/launch/piper_with_gripper/piper_gazebo_controller.launch">
+    <arg name="publish_initial_pose" value="$(arg publish_initial_pose)"/>
+    <arg name="initial_pose_delay" value="$(arg initial_pose_delay)"/>
+    <arg name="initial_pose_repeat_count" value="$(arg initial_pose_repeat_count)"/>
+    <arg name="initial_pose_publish_rate" value="$(arg initial_pose_publish_rate)"/>
+    <arg name="joint_command_topic" value="$(arg joint_command_topic)"/>
+    <arg name="controller_command_prefix" value="$(arg controller_command_prefix)"/>
+    <arg name="initial_joint_positions" value="$(arg initial_joint_positions)"/>
+  </include>
+  
+  <!-- 延迟启动 robot_state_publisher，等 joint_states 开始发布后再跑，否则 RViz 里 link 读不到 -->
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" 
+        respawn="false" output="screen"
+        launch-prefix="bash -c 'sleep 6; $0 $@' ">
+    <param name="publish_frequency" type="double" value="50.0" />
+    <!-- controller 在根命名空间，joint_states 也在根命名空间，不需要 remap -->
+  </node>
+  
+  <!-- 仿真时间：RViz 需与 Gazebo 一致才能收到 TF -->
+  <param name="/use_sim_time" value="true"/>
+  <!-- 延迟启动 RViz，等 TF 发布后再开，避免 STATUS ERROR 没有数据 -->
+  <node name="rviz" pkg="rviz" type="rviz" 
+        args="-d $(find piper_description)/rviz/piper_ctrl.rviz"
+        launch-prefix="bash -c 'sleep 8; $0 $@' "
+        output="screen"/>
+</launch>

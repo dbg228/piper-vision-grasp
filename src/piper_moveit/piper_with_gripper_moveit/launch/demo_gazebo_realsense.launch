@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<launch>
+  <!-- MoveIt options -->
+  <arg name="pipeline" default="ompl" doc="Planning pipeline to use with MoveIt"/>
+
+  <!-- Gazebo options -->
+  <arg name="gazebo_gui" default="true" doc="Start Gazebo GUI"/>
+  <arg name="paused" default="false" doc="Start Gazebo paused"/>
+  <arg name="world_name" default="worlds/empty.world" doc="Gazebo world file"/>
+  <arg name="world_pose" default="-x 0 -y 0 -z 0 -R 0 -P 0 -Y 0" doc="Pose to spawn the robot at"/>
+  <arg name="initial_joint_positions" default=" -J joint1 0 -J joint2 0 -J joint3 0 -J joint4 -0.009 -J joint5 -0.003 -J joint6 0 -J joint7 0" doc="Initial joint configuration of the robot"/>
+  <arg name="camera_parent_link" default="base_link"/>
+  <arg name="camera_mount_xyz" default="0.4 0.0 0.6"/>
+  <arg name="camera_mount_rpy" default="0 1.5708 1.5708"/>
+  <arg name="camera_horizontal_fov" default="0.9"/>
+
+  <!-- Start Gazebo paused to allow the controllers to pickup the initial pose -->
+  <include file="$(find gazebo_ros)/launch/empty_world.launch" pass_all_args="true">
+    <arg name="paused" value="true"/>
+  </include>
+
+  <!-- Set the robot urdf on the parameter server (使用带RealSense相机的URDF) -->
+  <param name="robot_description" command="$(find xacro)/xacro --inorder '$(find piper_description)/urdf/piper_description_gazebo_realsense.xacro' camera_parent_link:='$(arg camera_parent_link)' camera_mount_xyz:='$(arg camera_mount_xyz)' camera_mount_rpy:='$(arg camera_mount_rpy)' camera_horizontal_fov:='$(arg camera_horizontal_fov)'" />
+
+  <!-- Unpause the simulation after loading the robot model -->
+  <arg name="unpause" value="$(eval '' if arg('paused') else '-unpause')" />
+
+  <!-- Spawn the robot in Gazebo -->
+  <node name="spawn_gazebo_model" pkg="gazebo_ros" type="spawn_model" args="-urdf -param robot_description -model robot $(arg unpause) $(arg world_pose) $(arg initial_joint_positions)"
+    respawn="false" output="screen" />
+
+  <!-- Load the controller parameters onto the parameter server -->
+  <rosparam file="$(find piper_with_gripper_moveit)/config/gazebo_controllers.yaml" />
+  
+  <!-- Load ros_control controllers for MoveIt -->
+  <rosparam file="$(find piper_with_gripper_moveit)/config/ros_controllers.yaml" command="load"/>
+  
+  <!-- Spawn the Gazebo ROS controllers -->
+  <!-- Note: joint_state_controller must be started first -->
+  <node name="gazebo_controller_spawner" pkg="controller_manager" type="spawner" respawn="false" output="screen" args="joint_state_controller" />
+  
+  <!-- Load and spawn ros_control controllers for MoveIt -->
+  <!-- These controllers are needed for MoveIt trajectory execution -->
+  <node name="ros_control_controller_spawner" pkg="controller_manager" type="spawner" respawn="false" output="screen" 
+        args="arm_controllers gripper_controller" />
+
+  <!-- Given the published joint states, publish tf for the robot links -->
+  <node name="robot_state_publisher" pkg="robot_state_publisher" type="robot_state_publisher" respawn="true" output="screen" />
+
+  <!-- Launch MoveIt -->
+  <include file="$(dirname)/demo.launch" pass_all_args="true">
+    <!-- robot_description is already loaded above with camera -->
+    <arg name="load_robot_description" value="false" />
+    <arg name="moveit_controller_manager" value="ros_control" />
+  </include>
+</launch>

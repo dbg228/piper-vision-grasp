@@ -1,0 +1,103 @@
+# Vision grasp executor parameters.
+# Loaded into the private namespace of the vision_grasp_executor node.
+
+target_class: salt
+target_topic: /vision/target_3d
+command_topic: /pin_pos_cmd
+joint_command_topic: /joint_states_cmd
+target_frame: base_link
+min_confidence: 0.10
+
+move_to_observation: true
+observation_joint_positions: [0.0, 1.3963, -1.3788, 0.0, 1.2217, 0.0, 0.0]
+observation_open_gripper: true
+
+roll: 3.1416
+pitch: 0.0
+yaw: 0.0
+gripper_yaw_offset: 1.5708
+use_target_orientation: true
+
+x_offset: 0.0
+y_offset: 0.0
+z_offset: 0.0
+pregrasp_offset_z: 0.08
+grasp_offset_z: 0.01
+lift_offset_z: 0.14
+min_safe_z: 0.02
+candidate_yaw_offsets: [0.0, 1.5708, -1.5708, 3.1416]
+
+enable_moveit_ik_filter: true
+moveit_ik_service: /compute_ik
+moveit_group_name: arm
+moveit_ik_link_name: ""
+moveit_ik_timeout: 0.2
+moveit_avoid_collisions: true
+
+approach_step_z: 0.008
+approach_publish_repeat: 8
+approach_publish_rate: 8.0
+approach_settle_time: 0.3
+
+segmented_motion_enabled: true
+tool_frame: gripper_base
+segment_step_xy: 0.025
+segment_step_z: 0.015
+segment_step_yaw: 0.20
+segment_publish_repeat: 4
+segment_publish_rate: 6.0
+segment_settle_time: 0.12
+
+transfer_enabled: true
+release_after_transfer: true
+release_settle_time: 1.0
+transfer_x: 0.20
+transfer_y: -0.30
+transfer_z: 0.30
+transfer_target_use_model: true
+transfer_target_model_name: open_blue_box
+transfer_target_reference_entity: "arm::base_link"
+
+enable_virtual_attach: true
+virtual_attach_model_name: ""
+virtual_attach_model_prefix: salt
+virtual_attach_link_name: gripper_base
+virtual_attach_object_link_name: salt_link
+virtual_attach_base_model_name: arm
+virtual_attach_world_frame: world
+virtual_attach_update_rate: 30.0
+virtual_attach_smoothing_alpha: 1.0
+virtual_attach_z_bias: 0.0
+disable_attached_object_gravity: true
+
+open_gripper: 0.07
+closed_gripper: 0.055
+slow_gripper_close_enabled: true
+gripper_close_margin: 0.005
+gripper_close_step: 0.0005
+gripper_close_rate: 20.0
+gripper_hold_time: 1.0
+gripper_hold_rate: 20.0
+min_closed_gripper: 0.005
+use_model_grasp_width: true
+model_sdf_path: "$(find piper_gazebo)/models/salt/model.sdf"
+model_grasp_width: 0.0
+use_target_dimensions: true
+grasp_clearance: 0.01
+min_open_gripper: 0.02
+max_open_gripper: 0.07
+
+stable_sample_count: 5
+stable_position_tolerance: 0.02
+sample_max_age: 1.0
+detection_timeout: 15.0
+
+pose_publish_repeat: 25
+pose_publish_rate: 10.0
+joint_publish_repeat: 15
+joint_publish_rate: 10.0
+
+observation_settle_time: 2.5
+motion_settle_time: 2.5
+gripper_settle_time: 1.5
+return_to_observation: false

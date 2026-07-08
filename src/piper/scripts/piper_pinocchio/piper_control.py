@@ -17,9 +17,12 @@ from std_msgs.msg import Header
 # int32 mode2
 
 class PIPER:
-    def __init__(self):
-        # 发布控制piper机械臂话题
-        self.pub_joint = rospy.Publisher('/joint_states', JointState, queue_size=10)
+    def __init__(self, command_topic='/joint_states'):
+        # 发布控制 piper 机械臂话题；仿真里通常使用 /joint_states_cmd，
+        # 保持 /joint_states 作为默认值以兼容原有用法。
+        self.command_topic = command_topic
+        self.pub_joint = rospy.Publisher(self.command_topic, JointState, queue_size=10)
+        rospy.loginfo("PIPER joint command topic: %s", self.command_topic)
         
         # self.rate = rospy.Rate(80) # 10hz
     

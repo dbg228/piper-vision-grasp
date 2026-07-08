@@ -1,0 +1,48 @@
+<launch>
+  <arg name="model_path" default="yolov8n.pt"
+       doc="Replace with your trained best.pt after training, e.g. /home/duan/piper_ros2/runs/detect/piper_tabletop/weights/best.pt"/>
+  <arg name="confidence" default="0.25"/>
+  <arg name="imgsz" default="960"/>
+  <arg name="target_classes" default="salt"/>
+  <arg name="max_detections_per_class" default="1"/>
+  <arg name="enable_bbox_smoothing" default="true"/>
+  <arg name="bbox_smoothing_alpha" default="0.3"/>
+  <arg name="enable_visual_servo" default="false"/>
+
+  <include file="$(find piper_vision)/launch/yolo_vision.launch">
+    <arg name="model_path" value="$(arg model_path)"/>
+    <arg name="confidence" value="$(arg confidence)"/>
+    <arg name="imgsz" value="$(arg imgsz)"/>
+    <arg name="target_classes" value="$(arg target_classes)"/>
+    <arg name="max_detections_per_class" value="$(arg max_detections_per_class)"/>
+    <arg name="enable_bbox_smoothing" value="$(arg enable_bbox_smoothing)"/>
+    <arg name="bbox_smoothing_alpha" value="$(arg bbox_smoothing_alpha)"/>
+    <arg name="enable_visual_servo" value="$(arg enable_visual_servo)"/>
+    <arg name="roi_size" value="10"/>
+    <arg name="min_depth" value="0.1"/>
+    <arg name="max_depth" value="2.0"/>
+    <arg name="base_frame" value="base_link"/>
+    <arg name="output_frame" value="base_link"/>
+    <arg name="enable_grasp_pose_estimation" value="true"/>
+    <arg name="use_fixed_table_z" value="true"/>
+    <arg name="fixed_table_z" value="0.0"/>
+    <arg name="min_object_points" value="12"/>
+    <arg name="grasp_axis_preference" value="short"/>
+    <arg name="top_slice_thickness" value="0.02"/>
+    <arg name="top_slice_min_points" value="12"/>
+    <arg name="use_largest_xy_cluster" value="true"/>
+    <arg name="cluster_xy_tolerance" value="0.02"/>
+    <arg name="cluster_min_points" value="8"/>
+    <arg name="enable_depth_roi_filter" value="true"/>
+    <arg name="depth_filter_roi_padding" value="4"/>
+    <arg name="depth_median_kernel" value="5"/>
+    <arg name="depth_bilateral_diameter" value="7"/>
+    <arg name="depth_bilateral_sigma_color" value="0.02"/>
+    <arg name="depth_bilateral_sigma_space" value="5.0"/>
+    <arg name="enable_temporal_smoothing" value="true"/>
+    <arg name="position_smoothing_alpha" value="0.35"/>
+    <arg name="max_tracking_jump" value="0.05"/>
+    <arg name="tracking_timeout" value="1.0"/>
+    <arg name="publish_object_point_cloud" value="true"/>
+  </include>
+</launch>
